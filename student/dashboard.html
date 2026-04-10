@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Espace Étudiant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Supabase Client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Configuration -->
+<script src="config.js"></script>
+
+<!-- Supabase Auth Helper -->
+<script>
+const { createClient } = supabase;
+const supabaseClient = createClient(
+    SUPABASE_CONFIG.URL,
+    SUPABASE_CONFIG.ANON_KEY);
+</script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --blue-royal: #1a3a6d;
+            --blue-clair: #2d5aa8;
+            --blanc: #ffffff;
+            --or: #d4af37;
+            --gris-clair: #f5f5f5;
+            --gris-moyen: #e0e0e0;
+            --gris-fonce: #333333;
+            --vert: #4caf50;
+            --rouge: #f44336;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--gris-clair);
+            color: var(--gris-fence);
+        }
+
+        .cinzel {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--blue-royal) 0%, var(--blue-clair) 100%);
+            color: var(--blanc);
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--or);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--or);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue-royal);
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: var(--rouge);
+            color: var(--blanc);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--blanc);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--or);
+        }
+
+        .stat-card h3 {
+            color: var(--bleu-royal);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--or);
+        }
+
+        .stat-label {
+            color: var(--gris-moyen);
+            font-size: 0.9rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--gris-moyen);
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--gris-fonce);
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--or);
+            border-bottom-color: var(--or);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .content-card {
+            background: var(--blanc);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .content-card h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--bleu-royal);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Cours */
+        .course-item {
+            border: 1px solid var(--gris-moyen);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .course-info h3 {
+            color: var(--bleu-royal);
+            margin-bottom: 0.5rem;
+        }
+
+        .course-progress {
+            background: var(--gris-moyen);
+            height: 8px;
+            border-radius: 5px;
+            width: 200px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .course-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--or) 0%, #ffd700 100%);
+        }
+
+        .btn-secondary {
+            background: var(--bleu-royal);
+            color: var(--blanc);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bleu-clair);
+        }
+
+        /* Resources */
+        .resource-item {
+            background: var(--gris-clair);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--or);
+        }
+
+        .resource-name {
+            font-weight: 600;
+            color: var(--bleu-royal);
+        }
+
+        .btn-download {
+            background: var(--vert);
+            color: var(--blanc);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+        }
+
+        /* Paiements */
+        .payment-method {
+            background: var(--gris-clair);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--or);
+        }
+
+        .payment-method h4 {
+            color: var(--bleu-royal);
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-pay {
+            background: var(--or);
+            color: var(--bleu-royal);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-pay:hover {
+            background: #ffd700;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .course-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .course-progress {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>📚 Espace Étudiant</h1>
+        <div class="user-profile">
+            <div>
+                <p>Jean Dupont</p>
+                <small>Niveau 2 - Formation Avancée</small>
+            </div>
+            <div class="avatar">JD</div>
+            <button class="logout-btn" onclick="logout()">Déconnexion</button>
+        </div>
+    </div>
+
+    <!-- Contenu -->
+    <div class="container">
+        <!-- Statistiques -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Cours Inscrits</h3>
+                <div class="stat-value">7</div>
+                <div class="stat-label">En cours ou complétés</div>
+            </div>
+            <div class="stat-card">
+                <h3>Progression</h3>
+                <div class="stat-value">65%</div>
+                <div class="stat-label">Taux de complétude</div>
+            </div>
+            <div class="stat-card">
+                <h3>Certificats</h3>
+                <div class="stat-value">2</div>
+                <div class="stat-label">Certifications gagnées</div>
+            </div>
+            <div class="stat-card">
+                <h3>Paiement</h3>
+                <div class="stat-value">Actif</div>
+                <div class="stat-label">Accès complet</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'courses')">📚 Mes Cours</button>
+            <button class="tab-btn" onclick="switchTab(event, 'resources')">📁 Ressources</button>
+            <button class="tab-btn" onclick="switchTab(event, 'payment')">💳 Paiements</button>
+            <button class="tab-btn" onclick="switchTab(event, 'profile')">👤 Mon Profil</button>
+        </div>
+
+        <!-- Tab: Courses -->
+        <div id="courses" class="tab-content active">
+            <div class="content-card">
+                <h2>Mes Cours Inscrits</h2>
+
+                <div class="course-item">
+                    <div class="course-info">
+                        <h3>Introduction à la Bible</h3>
+                        <p>Niveau 1 - 6 semaines</p>
+                        <div class="course-progress">
+                            <div class="course-progress-bar" style="width: 100%"></div>
+                        </div>
+                        <small>100% complété ✓</small>
+                    </div>
+                    <button class="btn-secondary">Voir le cours</button>
+                </div>
+
+                <div class="course-item">
+                    <div class="course-info">
+                        <h3>Leadership dans le Ministère</h3>
+                        <p>Niveau 2 - 10 semaines</p>
+                        <div class="course-progress">
+                            <div class="course-progress-bar" style="width: 70%"></div>
+                        </div>
+                        <small>70% complété</small>
+                    </div>
+                    <button class="btn-secondary">Continuer</button>
+                </div>
+
+                <div class="course-item">
+                    <div class="course-info">
+                        <h3>Communication Efficace</h3>
+                        <p>Niveau 1 - 5 semaines</p>
+                        <div class="course-progress">
+                            <div class="course-progress-bar" style="width: 45%"></div>
+                        </div>
+                        <small>45% complété</small>
+                    </div>
+                    <button class="btn-secondary">Continuer</button>
+                </div>
+
+                <div class="course-item">
+                    <div class="course-info">
+                        <h3>Étude Approfondie des Évangiles</h3>
+                        <p>Niveau 2 - 12 semaines</p>
+                        <div class="course-progress">
+                            <div class="course-progress-bar" style="width: 50%"></div>
+                        </div>
+                        <small>50% complété</small>
+                    </div>
+                    <button class="btn-secondary">Continuer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Resources -->
+        <div id="resources" class="tab-content">
+            <div class="content-card">
+                <h2>Ressources Disponibles</h2>
+
+                <h3 style="color: var(--bleu-royal); margin: 1.5rem 0 1rem;">Ressources Gratuites</h3>
+                <div class="resource-item">
+                    <span class="resource-name">📄 Guide Complet Bible</span>
+                    <button class="btn-download">Télécharger</button>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-name">📊 Tableau des Cours</span>
+                    <button class="btn-download">Télécharger</button>
+                </div>
+
+                <h3 style="color: var(--bleu-royal); margin: 2rem 0 1rem;">Ressources Premium (Payantes)</h3>
+                <div class="resource-item">
+                    <span class="resource-name">🎥 Vidéos Complètes (5GB)</span>
+                    <button class="btn-download">Télécharger</button>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-name">📚 Livres Numérisés (3 livres)</span>
+                    <button class="btn-download">Télécharger</button>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-name">🎙️ Podcasts Archivés</span>
+                    <button class="btn-download">Télécharger</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Payment -->
+        <div id="payment" class="tab-content">
+            <div class="content-card">
+                <h2>Gestion des Paiements</h2>
+
+                <h3 style="color: var(--bleu-royal); margin-bottom: 1rem;">Statut Actuel</h3>
+                <div style="background: #e8f5e9; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+                    <p style="color: var(--vert); font-weight: 600;">✓ Abonnement Actif</p>
+                    <small>Accès complet à tous les cours et ressources premium</small>
+                </div>
+
+                <h3 style="color: var(--bleu-royal); margin-bottom: 1rem;">Méthodes de Paiement</h3>
+
+                <div class="payment-method">
+                    <h4>🏦 Virement Bancaire</h4>
+                    <p>Compte: XXX-XXX-XXXX</p>
+                    <p>Montant: 50,000 FCFA/mois</p>
+                    <button class="btn-pay">Payer par Virement</button>
+                </div>
+
+                <div class="payment-method">
+                    <h4>📱 Wave Money</h4>
+                    <p>Numéro Wave: +237 XXX XXX XXX</p>
+                    <p>Montant: 50,000 FCFA/mois</p>
+                    <button class="btn-pay" onclick="initiateWavePayment()">Payer par Wave</button>
+                </div>
+
+                <div class="payment-method">
+                    <h4>🏧 Mobile Money</h4>
+                    <p>Orange Money / MTN Money</p>
+                    <p>Montant: 50,000 FCFA/mois</p>
+                    <button class="btn-pay">Payer par Mobile Money</button>
+                </div>
+
+                <h3 style="color: var(--bleu-royal); margin: 2rem 0 1rem;">Historique des Paiements</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="background: var(--gris-clair);">
+                        <th style="padding: 1rem; text-align: left; border: 1px solid var(--gris-moyen);">Date</th>
+                        <th style="padding: 1rem; text-align: left; border: 1px solid var(--gris-moyen);">Montant</th>
+                        <th style="padding: 1rem; text-align: left; border: 1px solid var(--gris-moyen);">Méthode</th>
+                        <th style="padding: 1rem; text-align: left; border: 1px solid var(--gris-moyen);">Statut</th>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen);">9 avril 2026</td>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen);">50,000 FCFA</td>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen);">Wave</td>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen); color: var(--vert); font-weight: 600;">✓ Complété</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen);">9 mars 2026</td>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen);">50,000 FCFA</td>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen);">Virement</td>
+                        <td style="padding: 1rem; border: 1px solid var(--gris-moyen); color: var(--vert); font-weight: 600;">✓ Complété</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Profile -->
+        <div id="profile" class="tab-content">
+            <div class="content-card">
+                <h2>Mon Profil</h2>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <label style="color: var(--bleu-royal); font-weight: 600;">Nom Complet</label>
+                        <p>Jean Dupont</p>
+                    </div>
+                    <div>
+                        <label style="color: var(--bleu-royal); font-weight: 600;">Email</label>
+                        <p>jean.dupont@email.com</p>
+                    </div>
+                    <div>
+                        <label style="color: var(--bleu-royal); font-weight: 600;">Téléphone</label>
+                        <p>+237 XXX XXX XXX</p>
+                    </div>
+                    <div>
+                        <label style="color: var(--bleu-royal); font-weight: 600;">Niveau d'Étude</label>
+                        <p>Niveau 2 - Formation Avancée</p>
+                    </div>
+                    <div>
+                        <label style="color: var(--bleu-royal); font-weight: 600;">Date d'Inscription</label>
+                        <p>15 janvier 2026</p>
+                    </div>
+                    <div>
+                        <label style="color: var(--bleu-royal); font-weight: 600;">Statut</label>
+                        <p style="color: var(--vert); font-weight: 600;">Actif ✓</p>
+                    </div>
+                </div>
+
+                <button class="btn-secondary" style="margin-top: 2rem;">Modifier le Profil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(eventObj, tabName) {
+            // Masquer tous les tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Désactiver tous les boutons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Afficher le tab sélectionné
+            document.getElementById(tabName).classList.add('active');
+
+            // Activer le bouton cliqué
+            if (eventObj && eventObj.target) {
+                eventObj.target.classList.add('active');
+            }
+        }
+
+        function logout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter?')) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function initiateWavePayment() {
+            alert('Initiating Wave Payment...\n\nVous serez redirigé vers Wave pour effectuer le paiement.');
+            // En production, intégrer avec Wave API
+        }
+    </script>
+</body>
+</html>

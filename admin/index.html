@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panneau Admin - École de Ministère</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Supabase Client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Configuration -->
+<script src="config.js"></script>
+
+<!-- Supabase Auth Helper -->
+<script>
+const { createClient } = supabase;
+const supabaseClient = createClient(
+    SUPABASE_CONFIG.URL,
+    SUPABASE_CONFIG.ANON_KEY);
+</script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bleu-royal: #1a3a6d;
+            --bleu-clair: #2d5aa8;
+            --blanc: #ffffff;
+            --or: #d4af37;
+            --gris-clair: #f5f5f5;
+            --gris-moyen: #e0e0e0;
+            --gris-fonce: #333333;
+            --vert: #4caf50;
+            --rouge: #f44336;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--gris-clair);
+        }
+
+        .cinzel {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--bleu-royal) 0%, var(--bleu-clair) 100%);
+            padding: 2rem 0;
+            overflow-y: auto;
+            color: var(--blanc);
+        }
+
+        .sidebar-logo {
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .sidebar-logo h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--or);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin: 0;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            color: var(--blanc);
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--or);
+            color: var(--or);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .header {
+            background: var(--blanc);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--bleu-royal);
+        }
+
+        .logout-btn {
+            background: var(--rouge);
+            color: var(--blanc);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--blanc);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--bleu-royal);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--bleu-royal);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gris-moyen);
+            border-radius: 5px;
+            font-family: 'Lato', sans-serif;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--or) 0%, #ffd700 100%);
+            color: var(--bleu-royal);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--rouge);
+            color: var(--blanc);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-success {
+            background: var(--vert);
+            color: var(--blanc);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background: var(--gris-clair);
+            padding: 1rem;
+            text-align: left;
+            color: var(--bleu-royal);
+            font-weight: 600;
+            border-bottom: 2px solid var(--gris-moyen);
+        }
+
+        table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gris-moyen);
+        }
+
+        table tr:hover {
+            background: var(--gris-clair);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #e8f5e9;
+            color: var(--vert);
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--blanc);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--or);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--or);
+        }
+
+        .stat-label {
+            color: var(--gris-moyen);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                padding: 1rem;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🔧 Admin</h2>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="#" onclick="switchSection('dashboard', event)" class="active">📊 Tableau de Bord</a></li>
+            <li><a href="#" onclick="switchSection('students', event)">👥 Étudiants</a></li>
+            <li><a href="#" onclick="switchSection('courses', event)">📚 Cours</a></li>
+            <li><a href="#" onclick="switchSection('payments', event)">💳 Paiements</a></li>
+            <li><a href="#" onclick="switchSection('messages', event)">✉️ Messages</a></li>
+            <li><a href="#" onclick="switchSection('settings', event)">⚙️ Paramètres</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1>Panneau d'Administration</h1>
+            <button class="logout-btn" onclick="adminLogout()">Déconnexion</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-students">186</div>
+                    <div class="stat-label">Étudiants Inscrits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-courses">12</div>
+                    <div class="stat-label">Cours Actifs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-revenue">3.2M</div>
+                    <div class="stat-label">Revenus (FCFA)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pending-payments">23</div>
+                    <div class="stat-label">Paiements en Attente</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Activité Récente</h2>
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Action</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                        </tr>
+                        <tr>
+                            <td>Marie Yong</td>
+                            <td>Inscription</td>
+                            <td>9 avril 2026</td>
+                            <td><span class="status-badge status-active">Complété</span></td>
+                        </tr>
+                        <tr>
+                            <td>Paul Messi</td>
+                            <td>Paiement Wave</td>
+                            <td>8 avril 2026</td>
+                            <td><span class="status-badge status-pending">En Attente</span></td>
+                        </tr>
+                        <tr>
+                            <td>Nathalie Sop</td>
+                            <td>Complétude Cours</td>
+                            <td>7 avril 2026</td>
+                            <td><span class="status-badge status-active">Complété</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Section -->
+        <div id="students" class="content">
+            <div class="card">
+                <h2>Gestion des Étudiants</h2>
+                <button class="btn-primary" style="margin-bottom: 1.5rem;" onclick="showAddStudent()">+ Ajouter un Étudiant</button>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Niveau</th>
+                            <th>Date d'Inscription</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                        <tr>
+                            <td>Jean Dupont</td>
+                            <td>jean.dupont@email.com</td>
+                            <td>Niveau 2</td>
+                            <td>15 janvier 2026</td>
+                            <td><span class="status-badge status-active">Actif</span></td>
+                            <td><button class="btn-success" onclick="editStudent(1)">Éditer</button>
+                                <button class="btn-danger" onclick="deleteStudent(1)">Supprimer</button></td>
+                        </tr>
+                        <tr>
+                            <td>Marie Yong</td>
+                            <td>marie.yong@email.com</td>
+                            <td>Niveau 1</td>
+                            <td>9 avril 2026</td>
+                            <td><span class="status-badge status-active">Actif</span></td>
+                            <td><button class="btn-success" onclick="editStudent(2)">Éditer</button>
+                                <button class="btn-danger" onclick="deleteStudent(2)">Supprimer</button></td>
+                        </tr>
+                        <tr>
+                            <td>Paul Messi</td>
+                            <td>paul.messi@email.com</td>
+                            <td>Niveau 3</td>
+                            <td>3 février 2026</td>
+                            <td><span class="status-badge status-active">Actif</span></td>
+                            <td><button class="btn-success" onclick="editStudent(3)">Éditer</button>
+                                <button class="btn-danger" onclick="deleteStudent(3)">Supprimer</button></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Section -->
+        <div id="courses" class="content">
+            <div class="card">
+                <h2>Gestion des Cours</h2>
+                <button class="btn-primary" style="margin-bottom: 1.5rem;" onclick="showAddCourse()">+ Ajouter un Cours</button>
+
+                <form id="courseForm" style="display:none; background: var(--gris-clair); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label>Titre du Cours</label>
+                        <input type="text" placeholder="Ex: Introduction à la Bible" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select>
+                            <option>Bible</option>
+                            <option>Leadership</option>
+                            <option>Pratique</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau</label>
+                        <select>
+                            <option>Niveau 1</option>
+                            <option>Niveau 2</option>
+                            <option>Niveau 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea placeholder="Décrivez votre cours..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Durée (semaines)</label>
+                        <input type="number" placeholder="Ex: 8" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Créer le Cours</button>
+                    <button type="button" class="btn-danger" style="margin-left: 1rem;" onclick="document.getElementById('courseForm').style.display='none'">Annuler</button>
+                </form>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Catégorie</th>
+                            <th>Niveau</th>
+                            <th>Durée</th>
+                            <th>Inscrits</th>
+                            <th>Actions</th>
+                        </tr>
+                        <tr>
+                            <td>Introduction à la Bible</td>
+                            <td>Bible</td>
+                            <td>Niveau 1</td>
+                            <td>6 semaines</td>
+                            <td>45</td>
+                            <td><button class="btn-success" onclick="editCourse(1)">Éditer</button>
+                                <button class="btn-danger" onclick="deleteCourse(1)">Supprimer</button></td>
+                        </tr>
+                        <tr>
+                            <td>Leadership dans le Ministère</td>
+                            <td>Leadership</td>
+                            <td>Niveau 2</td>
+                            <td>10 semaines</td>
+                            <td>38</td>
+                            <td><button class="btn-success" onclick="editCourse(2)">Éditer</button>
+                                <button class="btn-danger" onclick="deleteCourse(2)">Supprimer</button></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments Section -->
+        <div id="payments" class="content">
+            <div class="card">
+                <h2>Gestion des Paiements</h2>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Montant</th>
+                            <th>Méthode</th>
+                            <th>Date</th>
+                            <th>Preuve</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                        <tr>
+                            <td>Paul Messi</td>
+                            <td>50,000 FCFA</td>
+                            <td>Wave</td>
+                            <td>8 avril 2026</td>
+                            <td><a href="#" style="color: var(--bleu-royal); font-weight: 600;">Voir Preuve</a></td>
+                            <td><span class="status-badge status-pending">En Attente</span></td>
+                            <td><button class="btn-success" onclick="approvePayment(1)">Valider</button>
+                                <button class="btn-danger" onclick="rejectPayment(1)">Rejeter</button></td>
+                        </tr>
+                        <tr>
+                            <td>Nathalie Sop</td>
+                            <td>50,000 FCFA</td>
+                            <td>Virement</td>
+                            <td>5 avril 2026</td>
+                            <td><a href="#" style="color: var(--bleu-royal); font-weight: 600;">Voir Preuve</a></td>
+                            <td><span class="status-badge status-pending">En Attente</span></td>
+                            <td><button class="btn-success" onclick="approvePayment(2)">Valider</button>
+                                <button class="btn-danger" onclick="rejectPayment(2)">Rejeter</button></td>
+                        </tr>
+                        <tr>
+                            <td>Jean Dupont</td>
+                            <td>50,000 FCFA</td>
+                            <td>Wave</td>
+                            <td>9 avril 2026</td>
+                            <td><a href="#" style="color: var(--bleu-royal); font-weight: 600;">Voir Preuve</a></td>
+                            <td><span class="status-badge status-active">Validé</span></td>
+                            <td>-</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Section -->
+        <div id="messages" class="content">
+            <div class="card">
+                <h2>Messages des Étudiants</h2>
+
+                <div style="background: var(--gris-clair); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h3 style="color: var(--bleu-royal); margin-bottom: 0.5rem;">Jean Dupont</h3>
+                    <p style="margin-bottom: 0.5rem;">Comment puis-je télécharger les ressources premium?</p>
+                    <small>9 avril 2026 - 14:30</small>
+                    <br><button class="btn-success" style="margin-top: 0.5rem;">Répondre</button>
+                </div>
+
+                <div style="background: var(--gris-clair); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <h3 style="color: var(--bleu-royal); margin-bottom: 0.5rem;">Marie Yong</h3>
+                    <p style="margin-bottom: 0.5rem;">Je n'arrive pas à accéder au cours</p>
+                    <small>8 avril 2026 - 10:15</small>
+                    <br><button class="btn-success" style="margin-top: 0.5rem;">Répondre</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="content">
+            <div class="card">
+                <h2>Paramètres</h2>
+
+                <form style="max-width: 600px;">
+                    <div class="form-group">
+                        <label>Nom de l'École</label>
+                        <input type="text" value="École de Ministère" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email de Contact</label>
+                        <input type="email" value="contact@ecoleministeree.cm" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" value="+237 XXX XXX XXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <input type="text" value="Douala, Cameroun" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tarif Mensuel (FCFA)</label>
+                        <input type="number" value="50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Numéro Wave</label>
+                        <input type="tel" value="+237 XXX XXX XXX" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Sauvegarder les Paramètres</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchSection(section, event) {
+            event.preventDefault();
+
+            // Masquer tous les contenus
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+
+            // Désactiver tous les liens
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+
+            // Afficher la section
+            document.getElementById(section).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showAddCourse() {
+            document.getElementById('courseForm').style.display = 'block';
+        }
+
+        function showAddStudent() {
+            alert('Formulaire d\'ajout d\'étudiant (à implémenter)');
+        }
+
+        function editStudent(id) {
+            alert(`Éditer l'étudiant #${id}`);
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet étudiant?')) {
+                alert(`Étudiant #${id} supprimé`);
+            }
+        }
+
+        function editCourse(id) {
+            alert(`Éditer le cours #${id}`);
+        }
+
+        function deleteCourse(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce cours?')) {
+                alert(`Cours #${id} supprimé`);
+            }
+        }
+
+        function approvePayment(id) {
+            alert(`Paiement #${id} approuvé`);
+        }
+
+        function rejectPayment(id) {
+            alert(`Paiement #${id} rejeté`);
+        }
+
+        function adminLogout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter?')) {
+                window.location.href = '../index.html';
+            }
+        }
+
+        // Initialiser
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Panneau Admin chargé');
+        });
+    </script>
+</body>
+</html>

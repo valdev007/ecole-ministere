@@ -1,0 +1,615 @@
+/* ============================================
+   VARIABLES & COULEURS
+   ============================================ */
+:root {
+    --bleu-royal: #1a3a6d;
+    --bleu-clair: #2d5aa8;
+    --blanc: #ffffff;
+    --or: #d4af37;
+    --gris-clair: #f5f5f5;
+    --gris-moyen: #e0e0e0;
+    --gris-fonce: #333333;
+    --ombre: rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   STYLES GLOBAUX
+   ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Lato', sans-serif;
+    color: var(--gris-fonce);
+    line-height: 1.6;
+    background-color: var(--blanc);
+}
+
+.cinzel {
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+.navbar {
+    background: linear-gradient(135deg, var(--bleu-royal) 0%, var(--bleu-clair) 100%);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px var(--ombre);
+}
+
+.navbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo h1 {
+    font-family: 'Cinzel', serif;
+    color: var(--or);
+    font-size: 1.5rem;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: var(--blanc);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: var(--or);
+}
+
+.btn-primary {
+    background-color: var(--or);
+    color: var(--bleu-royal) !important;
+    padding: 0.5rem 1.5rem;
+    border-radius: 5px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #ffd700;
+    color: var(--bleu-royal) !important;
+}
+
+/* ============================================
+   BOUTTONS
+   ============================================ */
+.btn-cta {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--or) 0%, #ffd700 100%);
+    color: var(--bleu-royal);
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+}
+
+.btn-secondary {
+    background-color: var(--bleu-royal);
+    color: var(--blanc);
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background-color: var(--bleu-clair);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   SECTION HERO / ACCUEIL
+   ============================================ */
+.hero {
+    background: linear-gradient(135deg, var(--bleu-royal) 0%, var(--bleu-clair) 100%);
+    color: var(--blanc);
+    padding: 100px 20px;
+    text-align: center;
+}
+
+.hero-content h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    color: var(--or);
+}
+
+.hero-content p {
+    font-size: 1.3rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+}
+
+.stat {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 10px;
+    border-left: 4px solid var(--or);
+}
+
+.stat h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--or);
+}
+
+.stat p {
+    opacity: 0.9;
+}
+
+/* ============================================
+   SECTION VISION
+   ============================================ */
+.vision {
+    padding: 80px 20px;
+    background-color: var(--gris-clair);
+}
+
+.vision h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--bleu-royal);
+}
+
+.vision-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.vision-card {
+    background: var(--blanc);
+    padding: 2rem;
+    border-radius: 10px;
+    border-top: 4px solid var(--or);
+    box-shadow: 0 2px 10px var(--ombre);
+    text-align: center;
+}
+
+.vision-card h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--bleu-royal);
+    margin-bottom: 1rem;
+}
+
+/* ============================================
+   SECTION PROGRAMMES
+   ============================================ */
+.programmes {
+    padding: 80px 20px;
+    background-color: var(--blanc);
+}
+
+.programmes h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--bleu-royal);
+}
+
+.programmes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.programme-card {
+    background: var(--blanc);
+    border: 2px solid var(--gris-moyen);
+    padding: 2rem;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.programme-card:hover {
+    border-color: var(--or);
+    box-shadow: 0 5px 15px var(--ombre);
+    transform: translateY(-5px);
+}
+
+.programme-card.highlight {
+    border-color: var(--or);
+    background: linear-gradient(135deg, rgba(26, 58, 109, 0.05) 0%, rgba(212, 175, 55, 0.05) 100%);
+}
+
+.programme-card h3 {
+    color: var(--or);
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+.programme-card h4 {
+    font-family: 'Cinzel', serif;
+    color: var(--bleu-royal);
+    margin-bottom: 1rem;
+}
+
+.programme-list {
+    list-style: none;
+    text-align: left;
+    margin: 1.5rem 0;
+    padding: 0;
+}
+
+.programme-list li {
+    padding: 0.5rem 0;
+    color: var(--gris-fonce);
+}
+
+/* ============================================
+   SECTION INSCRIPTION
+   ============================================ */
+.inscription {
+    padding: 80px 20px;
+    background-color: var(--gris-clair);
+}
+
+.inscription h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--bleu-royal);
+}
+
+.form {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--blanc);
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--ombre);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--bleu-royal);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--gris-moyen);
+    border-radius: 5px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--or);
+    box-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+}
+
+.form-note {
+    text-align: center;
+    color: var(--gris-fonce);
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+/* ============================================
+   SECTION COURS
+   ============================================ */
+.cours {
+    padding: 80px 20px;
+    background-color: var(--blanc);
+}
+
+.cours h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    color: var(--bleu-royal);
+}
+
+.filter-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--bleu-royal);
+    background: var(--blanc);
+    color: var(--bleu-royal);
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+    background: var(--bleu-royal);
+    color: var(--blanc);
+}
+
+.filter-btn:hover {
+    background: var(--bleu-royal);
+    color: var(--blanc);
+}
+
+.cours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.cours-card {
+    background: var(--blanc);
+    border: 1px solid var(--gris-moyen);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px var(--ombre);
+}
+
+.cours-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px var(--ombre);
+    border-color: var(--or);
+}
+
+.cours-card-header {
+    background: linear-gradient(135deg, var(--bleu-royal) 0%, var(--bleu-clair) 100%);
+    color: var(--blanc);
+    padding: 1.5rem;
+}
+
+.cours-card-header h3 {
+    font-family: 'Cinzel', serif;
+    margin-bottom: 0.5rem;
+}
+
+.cours-card-body {
+    padding: 1.5rem;
+}
+
+.cours-card-body p {
+    margin-bottom: 1rem;
+}
+
+.cours-meta {
+    display: flex;
+    justify-content: space-between;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+}
+
+.cours-meta span {
+    background: var(--gris-clair);
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    color: var(--bleu-royal);
+}
+
+/* ============================================
+   SECTION ACTUALITÉS
+   ============================================ */
+.actualites {
+    padding: 80px 20px;
+    background-color: var(--gris-clair);
+}
+
+.actualites h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--bleu-royal);
+}
+
+.actualites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.actualite-card {
+    background: var(--blanc);
+    padding: 2rem;
+    border-radius: 10px;
+    border-left: 4px solid var(--or);
+    box-shadow: 0 2px 10px var(--ombre);
+    transition: all 0.3s ease;
+}
+
+.actualite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px var(--ombre);
+}
+
+.actualite-card h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--bleu-royal);
+    margin-bottom: 0.5rem;
+}
+
+.actualite-card .date {
+    color: var(--or);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.lire-plus {
+    color: var(--bleu-royal);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 1rem;
+    transition: color 0.3s ease;
+}
+
+.lire-plus:hover {
+    color: var(--or);
+}
+
+/* ============================================
+   SECTION CONTACT
+   ============================================ */
+.contact {
+    padding: 80px 20px;
+    background-color: var(--blanc);
+}
+
+.contact h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--bleu-royal);
+}
+
+.contact-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 3rem;
+}
+
+.contact-info {
+    background: linear-gradient(135deg, rgba(26, 58, 109, 0.05) 0%, rgba(212, 175, 55, 0.05) 100%);
+    padding: 2rem;
+    border-radius: 10px;
+    border-left: 4px solid var(--or);
+}
+
+.contact-info h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--bleu-royal);
+    margin-bottom: 1.5rem;
+}
+
+.contact-info p {
+    margin-bottom: 1rem;
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.contact-form input,
+.contact-form textarea {
+    padding: 0.75rem;
+    border: 1px solid var(--gris-moyen);
+    border-radius: 5px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+    outline: none;
+    border-color: var(--or);
+    box-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer {
+    background: linear-gradient(135deg, var(--bleu-royal) 0%, var(--bleu-clair) 100%);
+    color: var(--blanc);
+    padding: 2rem;
+    text-align: center;
+}
+
+.footer p {
+    margin: 0.5rem 0;
+}
+
+.footer p:first-child {
+    font-weight: 600;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .hero-content h2 {
+        font-size: 2rem;
+    }
+
+    .nav-links {
+        gap: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .hero-stats {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .contact-content {
+        grid-template-columns: 1fr;
+    }
+
+    .vision-content,
+    .programmes-grid,
+    .actualites-grid {
+        grid-template-columns: 1fr;
+    }
+}

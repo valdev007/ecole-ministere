@@ -1,0 +1,35 @@
+{
+  "name": "ecole-de-ministere",
+  "version": "1.0.0",
+  "description": "Plateforme complète pour l'École de Ministère - Site public, espace étudiant, et panneau admin",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "ecole",
+    "ministere",
+    "formation",
+    "spirituelle",
+    "supabase",
+    "wave"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.8",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
